@@ -1,0 +1,73 @@
+schema: spec-driven
+
+context: |
+  Project: TaskFlow AI, small Kanban demo for Requirements -> OpenSpec -> Running Application.
+  Planned stack: React + Vite + TypeScript + Tailwind frontend; Express + TypeScript backend; PostgreSQL persistence.
+  DB access: pg driver directly; migrations with node-pg-migrate; REST API under /api.
+  Current state: backend/ contains the first Express API implementation for task-crud-api; frontend/ remains an empty child workspace.
+  Workflow: OpenSpec-first, lightweight TDD per change, keep scope small and avoid overengineering.
+
+strict_tdd: false
+
+testing:
+  strict_tdd: false
+  detected: 2026-05-22
+  runner:
+    available: true
+    framework: vitest
+    command: cd backend && npm test
+  layers:
+    unit:
+      available: true
+      tool: vitest
+    integration:
+      available: true
+      tool: vitest + supertest + PostgreSQL
+    e2e:
+      available: false
+      tool: null
+  coverage:
+    available: false
+    command: null
+  quality:
+    linter:
+      available: false
+      command: null
+    type_checker:
+      available: true
+      command: cd backend && npm run build
+    formatter:
+      available: false
+      command: null
+
+tooling:
+  test_command: "cd backend && npm test"
+  build_command: "cd backend && npm run build"
+  coverage_threshold: 0
+
+rules:
+  proposal:
+    - Keep scope small and map each change to spec-todo.md.
+    - Identify affected frontend/backend/database modules before implementation.
+    - Document deferred or out-of-scope items in TODO.md.
+  specs:
+    - Use Given/When/Then format for acceptance scenarios.
+    - Use RFC 2119 keywords where requirements need precision.
+    - Do not contradict docs/req.md or the demo scope.
+  design:
+    - Prefer direct, demo-friendly architecture over enterprise abstractions.
+    - Document tradeoffs when adding a dependency.
+  tasks:
+    - Put tests before implementation tasks where possible.
+    - Group tasks by infrastructure, backend, frontend, and verification.
+    - Keep tasks small enough for one session.
+
+sdd_rules:
+  apply:
+    - Do not write application code without a ready OpenSpec change.
+    - Implement only behavior defined by the active spec.
+    - Follow TypeScript naming conventions from AGENTS.md.
+    - Use lightweight TDD once package test runners exist.
+  verify:
+    - Compare implementation against every acceptance scenario.
+    - Run available tests and smoke checks before marking complete.
