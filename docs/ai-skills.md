@@ -8,8 +8,17 @@ Repositorio recomendado:
 
 Skills de interés:
 
-- `/grill-me` — entrevista rigurosa para validar una idea o plan antes de convertirlo en spec.
-- `/grill-with-docs` — igual que `/grill-me`, pero además contrasta con documentación del proyecto y puede ayudar a consolidar lenguaje de dominio y ADRs.
+### Para debugging y resolución de bugs
+
+- `/diagnose` — Loop disciplinado para bugs difíciles: Reproduce → Minimiza → Hipótesis → Instrumenta → Fix → Regresión.
+- `/tdd` — Test-driven development con enfoque red-green-refactor para arreglar bugs con pruebas.
+- `/improve-codebase-architecture` — Encuentra oportunidades de refactoring que previenen bugs futuros.
+- `/zoom-out` — Da contexto amplio sobre secciones de código para entender bugs en el sistema mayor.
+
+### Para definición y validación de specs
+
+- `/grill-me` — Entrevista rigurosa para validar una idea o plan antes de convertirlo en spec.
+- `/grill-with-docs` — Igual que `/grill-me`, pero contrasta con documentación del proyecto y consolida lenguaje de dominio.
 
 ## Cuándo usarlas
 
@@ -35,6 +44,10 @@ npx skills@latest add mattpocock/skills
 
 Durante la selección, escoger:
 
+- `diagnose`
+- `tdd`
+- `improve-codebase-architecture`
+- `zoom-out`
 - `grill-me`
 - `grill-with-docs`
 
@@ -43,6 +56,10 @@ Instalación directa por skill:
 ```bash
 npx skills@latest add https://github.com/mattpocock/skills --skill grill-me
 npx skills@latest add https://github.com/mattpocock/skills --skill grill-with-docs
+npx skills@latest add https://github.com/mattpocock/skills --skill diagnose
+npx skills@latest add https://github.com/mattpocock/skills --skill tdd
+npx skills@latest add https://github.com/mattpocock/skills --skill improve-codebase-architecture
+npx skills@latest add https://github.com/mattpocock/skills --skill zoom-out
 ```
 
 Después de instalar, reiniciar el agente/CLI para que detecte las nuevas skills.

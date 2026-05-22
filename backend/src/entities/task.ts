@@ -40,3 +40,25 @@ export interface ValidCreateTaskInput {
   priority: TaskPriority;
   dueDate: string | null;
 }
+
+export interface UpdateTaskStatusInput {
+  status: TaskStatus;
+}
+
+export interface ValidUpdateTaskStatusInput {
+  status: TaskStatus;
+}
+
+export interface UpdateTaskDetailsInput {
+  title?: unknown;
+  description?: unknown;
+  priority?: unknown;
+  dueDate?: unknown;
+}
+
+export interface ValidUpdateTaskDetailsInput {
+  title?: string;
+  description?: string;
+  priority?: TaskPriority;
+  dueDate?: string | null;
+}

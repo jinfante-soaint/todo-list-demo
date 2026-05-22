@@ -151,3 +151,179 @@ describeWithDatabase('task API', () => {
     expect(response.body).toEqual([]);
   });
 });
+
+describeWithDatabase('task status update API', () => {
+  const app = createApp();
+
+  beforeAll(async () => {
+    pool = new Pool(
+      process.env.TEST_DATABASE_URL
+        ? { connectionString: process.env.TEST_DATABASE_URL }
+        : process.env.DATABASE_URL
+          ? { connectionString: process.env.DATABASE_URL }
+          : {
+              host: process.env.DATABASE_HOST,
+              port: Number(process.env.DATABASE_PORT ?? 5432),
+              user: process.env.DATABASE_USERNAME,
+              password: process.env.DATABASE_PASSWORD,
+              database: process.env.DATABASE_NAME ?? 'postgres',
+            },
+    );
+    setPool(pool);
+    await createTasksTable();
+  });
+
+  beforeEach(async () => {
+    await pool.query('TRUNCATE TABLE tasks RESTART IDENTITY');
+    await pool.query(
+      "INSERT INTO tasks (title, description, status, priority, due_date) VALUES ('Existing task', 'A task to update', 'TODO', 'MEDIUM', NULL)",
+    );
+  });
+
+  it('updates task status successfully and returns 200 with updated camelCase task data', async () => {
+    const response = await request(app).patch('/api/tasks/1/status').send({ status: 'IN_PROGRESS' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: 1,
+      title: 'Existing task',
+      status: 'IN_PROGRESS',
+      priority: 'MEDIUM',
+    });
+    expect(response.body.updatedAt).toEqual(expect.any(String));
+
+    const persisted = await pool.query('SELECT status, updated_at FROM tasks WHERE id = $1', [1]);
+    expect(persisted.rows[0].status).toBe('IN_PROGRESS');
+  });
+
+  it('rejects invalid status with 400 Bad Request', async () => {
+    const response = await request(app).patch('/api/tasks/1/status').send({ status: 'URGENT' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Invalid status. Must be TODO, IN_PROGRESS, or DONE.' });
+
+    const persisted = await pool.query('SELECT status FROM tasks WHERE id = $1', [1]);
+    expect(persisted.rows[0].status).toBe('TODO');
+  });
+
+  it('rejects status update for missing task with 404 Not Found', async () => {
+    const response = await request(app).patch('/api/tasks/999/status').send({ status: 'DONE' });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Task not found' });
+  });
+});
+
+describeWithDatabase('task detail update API', () => {
+  const app = createApp();
+
+  beforeAll(async () => {
+    pool = new Pool(
+      process.env.TEST_DATABASE_URL
+        ? { connectionString: process.env.TEST_DATABASE_URL }
+        : process.env.DATABASE_URL
+          ? { connectionString: process.env.DATABASE_URL }
+          : {
+              host: process.env.DATABASE_HOST,
+              port: Number(process.env.DATABASE_PORT ?? 5432),
+              user: process.env.DATABASE_USERNAME,
+              password: process.env.DATABASE_PASSWORD,
+              database: process.env.DATABASE_NAME ?? 'postgres',
+            },
+    );
+    setPool(pool);
+    await createTasksTable();
+  });
+
+  beforeEach(async () => {
+    await pool.query('TRUNCATE TABLE tasks RESTART IDENTITY');
+    await pool.query(
+      "INSERT INTO tasks (title, description, status, priority, due_date) VALUES ('Existing task', 'A task to update', 'TODO', 'MEDIUM', NULL)",
+    );
+  });
+
+  it('updates task details successfully and returns 200 with updated camelCase data', async () => {
+    const response = await request(app)
+      .patch('/api/tasks/1')
+      .send({ title: 'Updated title', priority: 'HIGH', dueDate: '2026-06-01' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: 1,
+      title: 'Updated title',
+      priority: 'HIGH',
+      dueDate: '2026-06-01',
+    });
+    expect(response.body.updatedAt).toEqual(expect.any(String));
+
+    // pg returns date columns as Date objects; compare via .toISOString().slice(0,10)
+    const persisted = await pool.query('SELECT title, priority, due_date FROM tasks WHERE id = $1', [1]);
+    const persistedRow = persisted.rows[0];
+    expect(persistedRow.title).toBe('Updated title');
+    expect(persistedRow.priority).toBe('HIGH');
+    expect(persistedRow.due_date).toBeInstanceOf(Date);
+    expect(persistedRow.due_date.toISOString().slice(0, 10)).toBe('2026-06-01');
+  });
+
+  it('rejects invalid detail update payload with 400', async () => {
+    const response = await request(app).patch('/api/tasks/1').send({ priority: 'URGENT' });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({ error: 'Priority must be LOW, MEDIUM, or HIGH' });
+
+    const persisted = await pool.query('SELECT priority FROM tasks WHERE id = $1', [1]);
+    expect(persisted.rows[0].priority).toBe('MEDIUM');
+  });
+
+  it('rejects detail update for missing task (no task-id match) even with invalid body remaining consistent', async () => {
+    const response = await request(app).patch('/api/tasks/999').send({ title: 'Ghost task' });
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Task not found' });
+  });
+});
+
+describeWithDatabase('task delete API', () => {
+  const app = createApp();
+
+  beforeAll(async () => {
+    pool = new Pool(
+      process.env.TEST_DATABASE_URL
+        ? { connectionString: process.env.TEST_DATABASE_URL }
+        : process.env.DATABASE_URL
+          ? { connectionString: process.env.DATABASE_URL }
+          : {
+              host: process.env.DATABASE_HOST,
+              port: Number(process.env.DATABASE_PORT ?? 5432),
+              user: process.env.DATABASE_USERNAME,
+              password: process.env.DATABASE_PASSWORD,
+              database: process.env.DATABASE_NAME ?? 'postgres',
+            },
+    );
+    setPool(pool);
+    await createTasksTable();
+  });
+
+  beforeEach(async () => {
+    await pool.query('TRUNCATE TABLE tasks RESTART IDENTITY');
+    await pool.query(
+      "INSERT INTO tasks (title, description, status, priority, due_date) VALUES ('Existing task', 'A task to delete', 'TODO', 'LOW', NULL)",
+    );
+  });
+
+  it('deletes an existing task and returns 204 No Content', async () => {
+    const response = await request(app).delete('/api/tasks/1');
+
+    expect(response.status).toBe(204);
+
+    const exists = await pool.query('SELECT id FROM tasks WHERE id = $1', [1]);
+    expect(exists.rows).toHaveLength(0);
+  });
+
+  it('rejects delete for missing task with 404 Not Found', async () => {
+    const response = await request(app).delete('/api/tasks/999');
+
+    expect(response.status).toBe(404);
+    expect(response.body).toEqual({ error: 'Task not found' });
+  });
+});

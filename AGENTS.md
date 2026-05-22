@@ -145,3 +145,9 @@ Una spec se considera terminada cuando:
 - Integraciones externas.
 - Auditoría avanzada.
 - Testing enterprise.
+
+## Agent skills
+
+Issue tracker: Local markdown files (TODO.md, spec-todo.md)
+Triage labels: pending, in-progress, done, deferred
+Domain docs: docs/req.md, docs/architecture.md, docs/designs/
