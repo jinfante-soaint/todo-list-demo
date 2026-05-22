@@ -41,5 +41,5 @@ Antes de crear, continuar, implementar, verificar o archivar trabajo SDD, revisa
 | ID | Notas | Slug | Tipo | Tool | Ruta prevista | Pruebas previstas | Proyecto(s) | Estado | Dependencias | Rama(s) | Deploy/tag |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | TF-001 | Crear y listar tareas persistidas en PostgreSQL. | task-crud-api | Feature producto | OpenSpec | `openspec/changes/task-crud-api` | Backend API/integration | TaskFlow AI | Implementada | - | - | - |
-| TF-002 | Visualizar tareas por estado y moverlas entre columnas. | kanban-board | Feature producto | OpenSpec | Prevista: `openspec/changes/kanban-board` | Frontend component + API update | TaskFlow AI | Pendiente | TF-001 | - | - |
-| TF-003 | Resaltar prioridad alta y tareas vencidas no completadas. | task-visual-indicators | UX/UI | OpenSpec | Prevista: `openspec/changes/task-visual-indicators` | Frontend component | TaskFlow AI | Pendiente | TF-001 | - | - |
+| TF-002 | Visualizar tareas por estado, moverlas entre columnas y mostrar indicadores visuales de prioridad/vencimiento. | kanban-board | Feature producto + UX/UI | OpenSpec | `openspec/changes/kanban-board` | Frontend component + API update + visual indicators | TaskFlow AI | En diseño | TF-001 | - | - |
+| TF-003 | Absorbida por TF-002 para evitar retrabajo inmediato sobre las mismas task cards. | task-visual-indicators | UX/UI | OpenSpec | Absorbida en `openspec/changes/kanban-board` | Cubierta por TF-002 | TaskFlow AI | Cancelada | TF-002 | - | - |
