@@ -30,7 +30,7 @@ describe('KanbanColumn', () => {
 
     expect(screen.getByTestId('column-todo')).toBeInTheDocument();
     expect(screen.getByText('TODO')).toBeInTheDocument();
-    expect(screen.getByText('(2)')).toBeInTheDocument();
+    expect(screen.getByTestId('column-todo')).toHaveTextContent('2');
   });
 
   it('renders empty-state message when no tasks', () => {

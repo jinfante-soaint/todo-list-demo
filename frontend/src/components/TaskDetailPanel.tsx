@@ -58,14 +58,23 @@ export function TaskDetailPanel({
 
   const overdue = isOverdue(task.dueDate, task.status);
 
+  const statusBadgeClass = (s: string) => {
+    if (s === 'TODO') return 'bg-amber-100 text-amber-800';
+    if (s === 'IN_PROGRESS') return 'bg-sky-100 text-sky-800';
+    return 'bg-emerald-100 text-emerald-800';
+  };
+
   return (
-    <div className="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-white shadow-2xl z-50 border-l border-gray-200 flex flex-col" data-testid="task-detail-panel">
-      <header className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-900">Task Details</h2>
+    <div
+      className="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-white/90 backdrop-blur-md shadow-2xl z-50 border-l border-outline-variant flex flex-col"
+      data-testid="task-detail-panel"
+    >
+      <header className="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
+        <h2 className="text-lg font-semibold text-on-background">Task Details</h2>
         <button
           type="button"
           onClick={onClose}
-          className="text-gray-400 hover:text-gray-600 text-xl"
+          className="text-outline hover:text-on-background text-xl transition-colors"
           aria-label="Close panel"
           data-testid="detail-close-btn"
         >
@@ -73,57 +82,57 @@ export function TaskDetailPanel({
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-4">
-        {error && <p className="text-sm text-red-600" data-testid="detail-error">{error}</p>}
+      <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        {error && <p className="text-sm text-error font-medium bg-error-container/30 px-3 py-2 rounded-lg" data-testid="detail-error">{error}</p>}
 
         {editing ? (
           <form onSubmit={handleSave} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Title</label>
               <input
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
                 data-testid="detail-title-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Description</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 rows={4}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest resize-none"
                 data-testid="detail-description-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Priority</label>
+              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Priority</label>
               <select
                 value={priority}
                 onChange={e => setPriority(e.target.value as TaskPriority)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
                 data-testid="detail-priority-select"
               >
                 {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Due date</label>
+              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Due date</label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={e => setDueDate(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
+                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
                 data-testid="detail-duedate-input"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex gap-2 pt-1">
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2.5 bg-primary text-white rounded-xl hover:bg-primary-container transition-colors disabled:opacity-50 font-medium shadow-sm"
                 data-testid="detail-save-btn"
               >
                 {saving ? 'Saving...' : 'Save'}
@@ -131,7 +140,7 @@ export function TaskDetailPanel({
               <button
                 type="button"
                 onClick={() => { setEditing(false); setTitle(task.title); setDescription(task.description); setPriority(task.priority); setDueDate(task.dueDate ?? ''); }}
-                className="px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
+                className="px-4 py-2.5 bg-surface-container text-on-surface-variant rounded-xl hover:bg-surface-container-high transition-colors font-medium"
                 data-testid="detail-cancel-btn"
               >
                 Cancel
@@ -141,26 +150,26 @@ export function TaskDetailPanel({
         ) : (
           <>
             <div>
-              <h3 className="font-semibold text-base text-gray-900" data-testid="detail-title">{task.title}</h3>
-              <div className="flex gap-2 mt-2 items-center">
-                <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">{task.status}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">{task.priority}</span>
+              <h3 className="font-semibold text-base text-on-background" data-testid="detail-title">{task.title}</h3>
+              <div className="flex gap-2 mt-2 items-center flex-wrap">
+                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusBadgeClass(task.status)}`}>{task.status}</span>
+                <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-200 text-gray-700">{task.priority}</span>
                 {task.dueDate && (
-                  <span className={`text-xs px-2 py-0.5 rounded-full ${overdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${overdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
                     {overdue ? '⚠ Overdue ' : 'Due '}{formatDate(task.dueDate)}
                   </span>
                 )}
               </div>
             </div>
-            <p className="text-sm text-gray-600 whitespace-pre-wrap" data-testid="detail-description">{task.description}</p>
-            <div className="text-xs text-gray-400 space-y-1">
+            <p className="text-sm text-on-surface-variant whitespace-pre-wrap" data-testid="detail-description">{task.description}</p>
+            <div className="text-xs text-outline space-y-1">
               <p>Created: {new Date(task.createdAt).toLocaleString()}</p>
               <p>Updated: {new Date(task.updatedAt).toLocaleString()}</p>
             </div>
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="px-4 py-2 bg-gray-100 text-gray-800 rounded-lg hover:bg-gray-200"
+              className="px-4 py-2 bg-surface-container text-on-surface font-medium rounded-xl hover:bg-surface-container-high transition-colors"
               data-testid="detail-edit-btn"
             >
               Edit
@@ -169,18 +178,18 @@ export function TaskDetailPanel({
         )}
       </div>
 
-      <div className="border-t border-gray-200 p-4 space-y-3">
+      <div className="border-t border-outline-variant p-4 space-y-3 bg-surface-container-low">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Move to status</label>
+          <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Move to status</label>
           <select
             value={task.status}
             onChange={e => onUpdateStatus(task.id, e.target.value as TaskStatus)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:outline-none"
-          data-testid="detail-status-select"
-        >
-          {(TASK_STATUSES as readonly TaskStatus[]).filter(s => s !== task.status).map(s => (
-            <option key={s} value={s}>{s}</option>
-          ))}
+            className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
+            data-testid="detail-status-select"
+          >
+            {(TASK_STATUSES as readonly TaskStatus[]).filter(s => s !== task.status).map(s => (
+              <option key={s} value={s}>{s}</option>
+            ))}
             <option value={task.status} disabled>Current: {task.status}</option>
           </select>
         </div>
@@ -189,7 +198,7 @@ export function TaskDetailPanel({
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="w-full px-4 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-100"
+            className="w-full px-4 py-2.5 bg-error-container text-on-error-container rounded-xl hover:bg-red-100 transition-colors font-medium"
             data-testid="detail-delete-btn"
           >
             Delete Task
@@ -199,7 +208,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={handleDelete}
-              className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+              className="flex-1 px-4 py-2.5 bg-error text-white rounded-xl hover:bg-red-700 transition-colors font-medium"
               data-testid="detail-confirm-delete-btn"
             >
               Confirm Delete
@@ -207,7 +216,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              className="flex-1 px-4 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200"
+              className="flex-1 px-4 py-2.5 bg-surface-container text-on-surface-variant rounded-xl hover:bg-surface-container-high transition-colors font-medium"
               data-testid="detail-cancel-delete-btn"
             >
               Cancel

@@ -62,19 +62,21 @@ export function KanbanPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 p-4 sm:p-6">
+    <div className="min-h-screen font-inter p-4 sm:p-6" style={{ background: 'radial-gradient(ellipse at 30% 0%, #eff4ff 0%, #f8f9ff 40%, #f8f9ff 100%)' }}>
       <div className="max-w-7xl mx-auto">
-        <header className="flex items-center justify-between mb-6">
-          <h1 className="text-xl font-bold text-gray-900">TaskFlow AI</h1>
-          <button
-            type="button"
-            onClick={handleOpenModal}
-            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium"
-            data-testid="open-create-modal-btn"
-          >
-            + New Task
-          </button>
-        </header>
+        <div className="bg-white/50 backdrop-blur-sm rounded-2xl border border-outline-variant shadow-sm px-4 sm:px-6 py-4 mb-6">
+          <header className="flex items-center justify-between">
+            <h1 className="text-xl font-semibold text-on-background">TaskFlow AI</h1>
+            <button
+              type="button"
+              onClick={handleOpenModal}
+              className="px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary-container hover:scale-[1.05] shadow-md hover:shadow-lg transition-all font-medium"
+              data-testid="open-create-modal-btn"
+            >
+              + New Task
+            </button>
+          </header>
+        </div>
 
         <KanbanBoard
           tasks={tasks}

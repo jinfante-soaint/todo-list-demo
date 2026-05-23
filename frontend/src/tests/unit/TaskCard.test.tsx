@@ -37,14 +37,14 @@ describe('TaskCard', () => {
     expect(screen.getByText('HIGH')).toBeInTheDocument();
   });
 
-  it('highlights high-priority tasks with a red ring', () => {
+  it('shows a red left-accent stripe for high-priority ongoing tasks', () => {
     const task = makeTask({ id: 1, priority: 'HIGH' });
     render(
       <TaskCard task={task} onMove={vi.fn()} onOpen={vi.fn()} onMoveNext={vi.fn()} onMovePrev={vi.fn()} />,
     );
 
     const card = screen.getByTestId('task-card-1');
-    expect(card).toHaveClass('ring-2', 'ring-red-400');
+    expect(card).toHaveClass('border-l-[4px]', 'border-l-red-500');
   });
 
   it('does not mark DONE tasks as overdue', () => {

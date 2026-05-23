@@ -1,12 +1,13 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useTasks } from '../../hooks/useTasks';
+import { useTasks as useTasksHook } from '../../hooks/useTasks';
 import * as taskApi from '../../services/taskApi';
+import type { Task } from '../../types/task';
 
 vi.mock('../../services/taskApi');
 
-const mockTasks = [
+const mockTasks: Task[] = [
   { id: 1, title: 'Write spec', description: '...', status: 'TODO', priority: 'HIGH', dueDate: null, createdAt: '', updatedAt: '' },
   { id: 2, title: 'Implement', description: '...', status: 'IN_PROGRESS', priority: 'MEDIUM', dueDate: '2026-06-01', createdAt: '', updatedAt: '' },
 ];
@@ -14,7 +15,7 @@ const mockTasks = [
 // Expose hook handlers during tests via window so individual tests
 // can call moveTask / loadTasks directly without relying on UI buttons.
 function TestWrapper() {
-  const handlers = useTasks();
+  const handlers = useTasksHook();
 
   // Registrar handlers en window una sola vez por montaje del componente
   (window as any).__testHandlers = handlers;
