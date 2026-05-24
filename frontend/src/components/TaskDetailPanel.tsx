@@ -59,80 +59,104 @@ export function TaskDetailPanel({
   const overdue = isOverdue(task.dueDate, task.status);
 
   const statusBadgeClass = (s: string) => {
-    if (s === 'TODO') return 'bg-amber-100 text-amber-800';
-    if (s === 'IN_PROGRESS') return 'bg-sky-100 text-sky-800';
+    if (s === 'TODO') return 'bg-primary-fixed text-on-primary-fixed-variant';
+    if (s === 'IN_PROGRESS') return 'bg-orange-100 text-orange-800';
     return 'bg-emerald-100 text-emerald-800';
+  };
+
+  const priorityBadgeClass = (p: string) => {
+    if (p === 'HIGH') return 'bg-red-50 text-red-700 ring-1 ring-red-200';
+    if (p === 'MEDIUM') return 'bg-amber-50 text-amber-700 ring-1 ring-amber-200';
+    return 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200';
   };
 
   return (
     <div
-      className="fixed inset-y-0 right-0 w-full sm:w-[420px] bg-white/90 backdrop-blur-md shadow-2xl z-50 border-l border-outline-variant flex flex-col"
+      className="fixed inset-0 z-50 flex justify-end bg-[#111827]/35 backdrop-blur-sm"
       data-testid="task-detail-panel"
     >
-      <header className="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
-        <h2 className="text-lg font-semibold text-on-background">Task Details</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          className="text-outline hover:text-on-background text-xl transition-colors"
-          aria-label="Close panel"
-          data-testid="detail-close-btn"
-        >
-          ×
-        </button>
-      </header>
+      <div className="flex h-full w-full flex-col border-l border-[#e4e7f4] bg-white shadow-[0_30px_90px_rgba(15,23,42,0.28)] sm:w-[460px]">
+        <header className="flex items-center justify-between border-b border-[#e7eaf5] px-6 py-5">
+          <span className={`rounded-full px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] ${statusBadgeClass(task.status)}`}>
+            {task.status.replace('_', ' ')}
+          </span>
+          <div className="flex items-center gap-2">
+            {!editing && (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="grid h-10 w-10 place-items-center rounded-2xl bg-surface-container-low text-on-surface-variant transition-colors hover:bg-surface-container hover:text-on-background"
+                aria-label="Edit task"
+                data-testid="detail-edit-btn"
+              >
+                ✎
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="grid h-10 w-10 place-items-center rounded-2xl bg-surface-container-low text-xl font-semibold text-outline transition-colors hover:bg-surface-container hover:text-on-background"
+              aria-label="Close panel"
+              data-testid="detail-close-btn"
+            >
+              ×
+            </button>
+          </div>
+        </header>
 
-      <div className="flex-1 overflow-y-auto p-6 space-y-5">
-        {error && <p className="text-sm text-error font-medium bg-error-container/30 px-3 py-2 rounded-lg" data-testid="detail-error">{error}</p>}
+        <div className="flex-1 overflow-y-auto p-6">
+          {error && <p className="mb-5 rounded-2xl bg-error-container/60 px-4 py-3 text-sm font-semibold text-on-error-container" data-testid="detail-error">{error}</p>}
 
-        {editing ? (
-          <form onSubmit={handleSave} className="space-y-4">
+          {editing ? (
+          <form onSubmit={handleSave} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Title</label>
+              <label className="mb-1.5 block text-sm font-bold text-on-background">Title</label>
               <input
                 type="text"
                 value={title}
                 onChange={e => setTitle(e.target.value)}
-                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
+                className="w-full rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 data-testid="detail-title-input"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Description</label>
+              <label className="mb-1.5 block text-sm font-bold text-on-background">Description</label>
               <textarea
                 value={description}
                 onChange={e => setDescription(e.target.value)}
                 rows={4}
-                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest resize-none"
+                className="w-full resize-none rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm leading-6 shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 data-testid="detail-description-input"
               />
             </div>
+            <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Priority</label>
+              <label className="mb-1.5 block text-sm font-bold text-on-background">Priority</label>
               <select
                 value={priority}
                 onChange={e => setPriority(e.target.value as TaskPriority)}
-                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
+                className="w-full rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 data-testid="detail-priority-select"
               >
                 {PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
               </select>
             </div>
             <div>
-              <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Due date</label>
+              <label className="mb-1.5 block text-sm font-bold text-on-background">Due date</label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={e => setDueDate(e.target.value)}
-                className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
+                className="w-full rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 data-testid="detail-duedate-input"
               />
             </div>
-            <div className="flex gap-2 pt-1">
+            </div>
+            <div className="flex gap-3 pt-1">
               <button
                 type="submit"
                 disabled={saving}
-                className="px-4 py-2.5 bg-primary text-white rounded-xl hover:bg-primary-container transition-colors disabled:opacity-50 font-medium shadow-sm"
+                className="rounded-2xl bg-primary px-5 py-3 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-container disabled:opacity-50"
                 data-testid="detail-save-btn"
               >
                 {saving ? 'Saving...' : 'Save'}
@@ -140,7 +164,7 @@ export function TaskDetailPanel({
               <button
                 type="button"
                 onClick={() => { setEditing(false); setTitle(task.title); setDescription(task.description); setPriority(task.priority); setDueDate(task.dueDate ?? ''); }}
-                className="px-4 py-2.5 bg-surface-container text-on-surface-variant rounded-xl hover:bg-surface-container-high transition-colors font-medium"
+                className="rounded-2xl bg-surface-container-low px-5 py-3 font-bold text-on-surface-variant transition-colors hover:bg-surface-container"
                 data-testid="detail-cancel-btn"
               >
                 Cancel
@@ -148,43 +172,43 @@ export function TaskDetailPanel({
             </div>
           </form>
         ) : (
-          <>
+          <div className="space-y-6">
             <div>
-              <h3 className="font-semibold text-base text-on-background" data-testid="detail-title">{task.title}</h3>
-              <div className="flex gap-2 mt-2 items-center flex-wrap">
-                <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${statusBadgeClass(task.status)}`}>{task.status}</span>
-                <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-gray-200 text-gray-700">{task.priority}</span>
+              <h3 className="text-3xl font-black leading-tight tracking-tight text-on-background" data-testid="detail-title">{task.title}</h3>
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className={`rounded-full px-3 py-1.5 text-xs font-black uppercase ${priorityBadgeClass(task.priority)}`}>{task.priority}</span>
                 {task.dueDate && (
-                  <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${overdue ? 'bg-red-100 text-red-700' : 'bg-gray-100 text-gray-600'}`}>
+                  <span className={`rounded-full px-3 py-1.5 text-xs font-black ${overdue ? 'bg-red-50 text-red-700 ring-1 ring-red-200' : 'bg-surface-container-low text-on-surface-variant'}`}>
                     {overdue ? '⚠ Overdue ' : 'Due '}{formatDate(task.dueDate)}
                   </span>
                 )}
               </div>
             </div>
-            <p className="text-sm text-on-surface-variant whitespace-pre-wrap" data-testid="detail-description">{task.description}</p>
-            <div className="text-xs text-outline space-y-1">
-              <p>Created: {new Date(task.createdAt).toLocaleString()}</p>
-              <p>Updated: {new Date(task.updatedAt).toLocaleString()}</p>
+            <div className="rounded-[1.5rem] border border-[#e7eaf5] bg-surface-container-lowest p-5 shadow-sm">
+              <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-outline">Description</p>
+              <p className="whitespace-pre-wrap text-sm leading-7 text-on-surface-variant" data-testid="detail-description">{task.description}</p>
             </div>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="px-4 py-2 bg-surface-container text-on-surface font-medium rounded-xl hover:bg-surface-container-high transition-colors"
-              data-testid="detail-edit-btn"
-            >
-              Edit
-            </button>
-          </>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-3xl bg-surface-container-low p-4">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-outline">Created</p>
+                <p className="mt-2 text-sm font-semibold text-on-background">{new Date(task.createdAt).toLocaleString()}</p>
+              </div>
+              <div className="rounded-3xl bg-surface-container-low p-4">
+                <p className="text-xs font-black uppercase tracking-[0.16em] text-outline">Updated</p>
+                <p className="mt-2 text-sm font-semibold text-on-background">{new Date(task.updatedAt).toLocaleString()}</p>
+              </div>
+            </div>
+          </div>
         )}
-      </div>
+        </div>
 
-      <div className="border-t border-outline-variant p-4 space-y-3 bg-surface-container-low">
+      <div className="space-y-4 border-t border-[#e7eaf5] bg-surface-container-low/70 p-5">
         <div>
-          <label className="block text-sm font-medium text-on-surface-variant mb-1.5">Move to status</label>
+          <label className="mb-2 block text-sm font-bold text-on-background">Move to status</label>
           <select
             value={task.status}
             onChange={e => onUpdateStatus(task.id, e.target.value as TaskStatus)}
-            className="w-full px-3 py-2.5 border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary/30 focus:outline-none focus:border-primary bg-surface-container-lowest"
+            className="w-full rounded-2xl border border-outline-variant bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
             data-testid="detail-status-select"
           >
             {(TASK_STATUSES as readonly TaskStatus[]).filter(s => s !== task.status).map(s => (
@@ -198,7 +222,7 @@ export function TaskDetailPanel({
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="w-full px-4 py-2.5 bg-error-container text-on-error-container rounded-xl hover:bg-red-100 transition-colors font-medium"
+            className="w-full rounded-2xl bg-error-container px-4 py-3 font-bold text-on-error-container transition-colors hover:bg-red-100"
             data-testid="detail-delete-btn"
           >
             Delete Task
@@ -208,7 +232,7 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={handleDelete}
-              className="flex-1 px-4 py-2.5 bg-error text-white rounded-xl hover:bg-red-700 transition-colors font-medium"
+              className="flex-1 rounded-2xl bg-error px-4 py-3 font-bold text-white transition-colors hover:bg-red-700"
               data-testid="detail-confirm-delete-btn"
             >
               Confirm Delete
@@ -216,13 +240,14 @@ export function TaskDetailPanel({
             <button
               type="button"
               onClick={() => setConfirmDelete(false)}
-              className="flex-1 px-4 py-2.5 bg-surface-container text-on-surface-variant rounded-xl hover:bg-surface-container-high transition-colors font-medium"
+              className="flex-1 rounded-2xl bg-white px-4 py-3 font-bold text-on-surface-variant transition-colors hover:bg-surface-container"
               data-testid="detail-cancel-delete-btn"
             >
               Cancel
             </button>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

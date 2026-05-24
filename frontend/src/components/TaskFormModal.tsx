@@ -67,72 +67,119 @@ export function TaskFormModal({ isOpen, onClose, onSubmit, error, setError }: Ta
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50" data-testid="task-modal">
-      <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-2xl p-6 w-full max-w-md" role="dialog" aria-label="Create task">
-        <h2 className="text-lg font-semibold mb-4">Create Task</h2>
-
-        {error && <p className="text-sm text-red-600 mb-3" data-testid="modal-error">{error}</p>}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111827]/45 p-4 backdrop-blur-md" data-testid="task-modal">
+      <div className="w-full max-w-2xl overflow-hidden rounded-[2rem] border border-white/60 bg-white shadow-[0_30px_90px_rgba(15,23,42,0.25)]" role="dialog" aria-label="Create task">
+        <div className="flex items-start justify-between border-b border-[#e7eaf5] px-6 py-5">
           <div>
-            <label htmlFor="task-title" className="block text-sm font-medium text-on-surface-variant mb-1">Title</label>
+            <p className="text-xs font-black uppercase tracking-[0.22em] text-primary">TaskFlow AI</p>
+            <h2 className="mt-1 text-2xl font-black tracking-tight text-on-background">New Task</h2>
+          </div>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="grid h-10 w-10 place-items-center rounded-2xl bg-surface-container-low text-xl font-semibold text-outline transition-colors hover:bg-surface-container hover:text-on-background"
+            aria-label="Close modal"
+          >
+            ×
+          </button>
+        </div>
+
+        {error && <p className="mx-6 mt-5 rounded-2xl bg-error-container/70 px-4 py-3 text-sm font-semibold text-on-error-container" data-testid="modal-error">{error}</p>}
+
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-5 px-6 py-5">
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="task-title" className="block text-sm font-bold text-on-background">Title</label>
+                <span className="text-xs text-outline">{title.length}/255</span>
+              </div>
             <input
               id="task-title"
               type="text"
               value={title}
               onChange={e => setTitle(e.target.value)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary/40 focus:outline-none focus:border-primary ${titleError ? 'border-red-400' : 'border-outline-variant'}`}
+              maxLength={255}
+              placeholder="e.g. Review OpenSpec artifacts"
+              className={`w-full rounded-2xl border bg-surface-container-lowest px-4 py-3 text-sm shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 ${titleError ? 'border-red-400' : 'border-outline-variant'}`}
               data-testid="modal-title-input"
             />
             {titleError && <p className="text-xs text-red-500 mt-1">{titleError}</p>}
           </div>
 
           <div>
-            <label htmlFor="task-desc" className="block text-sm font-medium text-on-surface-variant mb-1">Description</label>
+            <label htmlFor="task-desc" className="mb-1.5 block text-sm font-bold text-on-background">Description</label>
             <textarea
               id="task-desc"
               value={description}
               onChange={e => setDescription(e.target.value)}
-              rows={3}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary/40 focus:outline-none focus:border-primary ${descError ? 'border-red-400' : 'border-outline-variant'}`}
+              rows={4}
+              placeholder="Add enough detail so the task is clear."
+              className={`w-full resize-none rounded-2xl border bg-surface-container-lowest px-4 py-3 text-sm leading-6 shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 ${descError ? 'border-red-400' : 'border-outline-variant'}`}
               data-testid="modal-description-input"
             />
             {descError && <p className="text-xs text-red-500 mt-1">{descError}</p>}
           </div>
 
-          <div>
-            <label htmlFor="task-priority" className="block text-sm font-medium text-on-surface-variant mb-1">Priority</label>
-            <select
-              id="task-priority"
-              value={priority}
-              onChange={e => setPriority(e.target.value as TaskPriority)}
-              className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary/40 focus:outline-none focus:border-primary ${priorityError ? 'border-red-400' : 'border-outline-variant'}`}
-              data-testid="modal-priority-select"
-            >
-              {PRIORITIES.map(p => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
-            {priorityError && <p className="text-xs text-red-500 mt-1">{priorityError}</p>}
+            <div className="grid gap-5 sm:grid-cols-[1fr_220px]">
+              <div>
+                <label htmlFor="task-priority" className="mb-1.5 block text-sm font-bold text-on-background">Priority</label>
+                <div className={`grid grid-cols-3 overflow-hidden rounded-2xl border bg-surface-container-lowest p-1 ${priorityError ? 'border-red-400' : 'border-outline-variant'}`}>
+                  {PRIORITIES.map(p => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setPriority(p)}
+                      className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${
+                        priority === p
+                          ? p === 'HIGH'
+                            ? 'bg-red-500 text-white shadow-sm'
+                            : p === 'MEDIUM'
+                              ? 'bg-amber-400 text-white shadow-sm'
+                              : 'bg-emerald-500 text-white shadow-sm'
+                          : 'text-on-surface-variant hover:bg-surface-container-low'
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
+                <select
+                  id="task-priority"
+                  value={priority}
+                  onChange={e => setPriority(e.target.value as TaskPriority)}
+                  className="sr-only"
+                  data-testid="modal-priority-select"
+                  aria-label="Priority"
+                >
+                  {PRIORITIES.map(p => (
+                    <option key={p} value={p}>{p}</option>
+                  ))}
+                </select>
+                {priorityError && <p className="text-xs text-red-500 mt-1">{priorityError}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="task-due-date" className="mb-1.5 block text-sm font-bold text-on-background">Due date</label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-outline">◷</span>
+                  <input
+                    id="task-due-date"
+                    type="date"
+                    value={dueDate}
+                    onChange={e => setDueDate(e.target.value)}
+                    className="w-full rounded-2xl border border-outline-variant bg-surface-container-lowest py-3 pl-10 pr-4 text-sm shadow-inner outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
+                    data-testid="modal-duedate-input"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="task-due-date" className="block text-sm font-medium text-on-surface-variant mb-1">Due date (optional)</label>
-            <input
-              id="task-due-date"
-              type="date"
-              value={dueDate}
-              onChange={e => setDueDate(e.target.value)}
-              className="w-full px-3 py-2 border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary/40 focus:outline-none focus:border-primary"
-              data-testid="modal-duedate-input"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
+          <div className="flex justify-end gap-3 border-t border-[#e7eaf5] bg-surface-container-low/60 px-6 py-5">
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 text-on-surface-variant hover:bg-surface-container rounded-xl transition-colors"
+              className="rounded-2xl px-5 py-3 font-bold text-on-surface-variant transition-colors hover:bg-surface-container"
               data-testid="modal-cancel-btn"
             >
               Cancel
@@ -140,7 +187,7 @@ export function TaskFormModal({ isOpen, onClose, onSubmit, error, setError }: Ta
             <button
               type="submit"
               disabled={submitting}
-              className="px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary-container shadow-md hover:shadow-lg transition-all disabled:opacity-50"
+              className="rounded-2xl bg-primary px-6 py-3 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary-container disabled:opacity-50 disabled:hover:translate-y-0"
               data-testid="modal-submit-btn"
             >
               {submitting ? 'Creating...' : 'Create Task'}

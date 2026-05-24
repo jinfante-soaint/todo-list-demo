@@ -45,6 +45,58 @@ La estrategia de pruebas está definida en `docs/architecture.md`.
 
 ## Getting Started — Servidores locales
 
+### Opción recomendada: Docker Compose
+
+Levanta PostgreSQL, backend y frontend juntos:
+
+```bash
+docker compose up
+```
+
+En background:
+
+```bash
+docker compose up -d
+```
+
+Ver logs:
+
+```bash
+docker compose logs -f
+```
+
+Parar el stack:
+
+```bash
+docker compose down
+```
+
+Puertos esperados:
+
+| Servicio | URL / puerto |
+|---|---|
+| Frontend | http://localhost:5173 |
+| Backend | http://localhost:3000/api |
+| PostgreSQL | localhost:5432 |
+
+Verificación rápida con el stack levantado:
+
+```bash
+curl http://localhost:3000/api/tasks
+```
+
+Smoke test manual esperado:
+
+1. Abrir http://localhost:5173.
+2. Crear una tarea con título, descripción, prioridad y fecha opcional.
+3. Verificar que aparece en la columna `TODO`.
+4. Moverla a `IN_PROGRESS` o `DONE`.
+5. Abrir el detalle, editar campos y guardar.
+6. Eliminar la tarea.
+7. Refrescar la página y verificar que el estado refleja PostgreSQL.
+
+### Opción alternativa: servidores locales fuera de Docker
+
 ### Requisitos previos
 
 - Node.js ≥ 18
