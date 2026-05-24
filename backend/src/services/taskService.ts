@@ -1,6 +1,26 @@
 import type { Pool } from 'pg';
-import { createTask as insertTask, listTasks as findTasks } from '../repositories/taskRepository';
-import { TASK_PRIORITIES, type CreateTaskInput, type TaskPriority, type TaskResponse, type TaskRow, type ValidCreateTaskInput } from '../entities/task';
+import {
+  createTask as insertTask,
+  listTasks as findTasks,
+  findTaskById,
+  updateTaskStatus as repoUpdateTaskStatus,
+  updateTask as repoUpdateTask,
+  deleteTask as repoDeleteTask,
+} from '../repositories/taskRepository';
+import {
+  TASK_PRIORITIES,
+  TASK_STATUSES,
+  type CreateTaskInput,
+  type TaskPriority,
+  type TaskStatus,
+  type TaskResponse,
+  type TaskRow,
+  type ValidCreateTaskInput,
+  type UpdateTaskStatusInput,
+  type ValidUpdateTaskStatusInput,
+  type UpdateTaskDetailsInput,
+  type ValidUpdateTaskDetailsInput,
+} from '../entities/task';
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -118,4 +138,109 @@ export async function createTask(input: CreateTaskInput, pool?: Pool): Promise<T
 export async function listTasks(pool?: Pool): Promise<TaskResponse[]> {
   const rows = await findTasks(pool);
   return rows.map(toTaskResponse);
+}
+
+function isTaskStatus(value: unknown): value is TaskStatus {
+  return typeof value === 'string' && TASK_STATUSES.includes(value as TaskStatus);
+}
+
+export function validateUpdateTaskStatusInput(input: UpdateTaskStatusInput): ValidUpdateTaskStatusInput {
+  if (!isTaskStatus(input.status)) {
+    throw new ValidationError('Invalid status. Must be TODO, IN_PROGRESS, or DONE.');
+  }
+
+  return { status: input.status };
+}
+
+export async function updateTaskStatus(
+  taskId: number,
+  input: UpdateTaskStatusInput,
+  pool?: Pool,
+): Promise<TaskResponse> {
+  const validInput = validateUpdateTaskStatusInput(input);
+  const row = await repoUpdateTaskStatus(taskId, validInput.status, pool);
+
+  if (!row) {
+    throw new ValidationError('Task not found');
+  }
+
+  return toTaskResponse(row);
+}
+
+export function validateUpdateTaskDetailsInput(
+  input: UpdateTaskDetailsInput,
+): ValidUpdateTaskDetailsInput {
+  const result: ValidUpdateTaskDetailsInput = {};
+
+  if (input.title !== undefined) {
+    if (typeof input.title !== 'string' || input.title.trim().length === 0) {
+      throw new ValidationError('Title must be a non-empty string');
+    }
+    if (input.title.trim().length > 255) {
+      throw new ValidationError('Title must be at most 255 characters');
+    }
+    result.title = input.title.trim();
+  }
+
+  if (input.description !== undefined) {
+    if (typeof input.description !== 'string' || input.description.trim().length === 0) {
+      throw new ValidationError('Description must be a non-empty string');
+    }
+    result.description = input.description.trim();
+  }
+
+  if (input.priority !== undefined) {
+    if (!isTaskPriority(input.priority)) {
+      throw new ValidationError('Priority must be LOW, MEDIUM, or HIGH');
+    }
+    result.priority = input.priority;
+  }
+
+  if (input.dueDate !== undefined) {
+    if (input.dueDate === null || input.dueDate === '') {
+      result.dueDate = null;
+    } else if (typeof input.dueDate !== 'string' || !isValidDateOnly(input.dueDate)) {
+      throw new ValidationError('Due date must use YYYY-MM-DD format');
+    } else {
+      result.dueDate = input.dueDate;
+    }
+  }
+
+  return result;
+}
+
+export async function updateTaskDetails(
+  taskId: number,
+  input: UpdateTaskDetailsInput,
+  pool?: Pool,
+): Promise<TaskResponse> {
+  // Check task existence first so that 404 is not masked by 400 validation errors
+  const existing = await findTaskById(taskId, pool);
+  if (!existing) {
+    throw new ValidationError('Task not found');
+  }
+
+  const validInput = validateUpdateTaskDetailsInput(input);
+
+  const title = validInput.title ?? existing.title;
+  const description = validInput.description ?? existing.description;
+  const priority = validInput.priority ?? existing.priority;
+  // existing.due_date comes from pg driver as Date | string; call toDateOnly only for that path
+  const dueDate = validInput.dueDate ?? toDateOnly(existing.due_date);
+
+  const updatedRow = await repoUpdateTask(taskId, title, description, priority, dueDate, pool);
+
+  if (!updatedRow) {
+    throw new ValidationError('Task not found');
+  }
+
+  return toTaskResponse(updatedRow);
+}
+
+export async function deleteTaskById(taskId: number, pool?: Pool): Promise<void> {
+  const deleted = await repoDeleteTask(taskId, pool);
+
+  if (!deleted) {
+    throw new ValidationError('Task not found');
+  }
 }

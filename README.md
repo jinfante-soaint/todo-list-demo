@@ -43,13 +43,79 @@ El proyecto seguirá TDD ligero por spec: las pruebas relevantes se derivan de l
 La estrategia de pruebas está definida en `docs/architecture.md`.
 
 
-## Backend local setup
+## Getting Started — Servidores locales
 
-The backend lives in `backend/`. Copy `backend/.env.example` to `backend/.env` and adjust PostgreSQL settings if needed.
+### Requisitos previos
+
+- Node.js ≥ 18
+- PostgreSQL ≥ 14 corriendo en `localhost:5432`
+- Base de datos `taskflow` creada (ver `docs/architecture.md` y sección PostgreSQL más abajo)
+
+### Base de datos
+
+```bash
+# Entrar a psql como superuser (postgres)
+docker compose exec postgres psql -U postgres
+
+# Dentro de psql, crear la base si no existe:
+CREATE DATABASE taskflow;
+
+# Salir
+\q
+```
+
+### Backend
 
 ```bash
 cd backend
+cp .env.example .env          # ajusta credenciales PostgreSQL si es necesario
 npm install
-npm run build
-npm test
+npm run dev                   # escucha en http://localhost:3000
 ```
+
+El backend expone `GET /api/tasks` y otros endpoints bajo `/api`.
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env           # verifica que VITE_API_BASE_URL apunte al backend
+npm install
+npm run dev                   # escucha en http://localhost:5173
+```
+
+### Verificación rápida
+
+```bash
+# Backend
+curl http://localhost:3000/api/tasks
+
+# Frontend → abrir http://localhost:5173/ en el navegador
+```
+
+---
+
+## Troubleshooting — Caché de Vite / PostCSS
+
+> **Síntoma**: En el navegador aparece el error
+> ```
+> [plugin:vite:css] [postcss] src/index.css: The bg-background class does not exist
+> ```
+
+Esta advertencia se produce cuando el servidor de desarrollo de Vite está ejecutándose con una **caché de compilación obsoleta** (por ejemplo, después de modificar `tailwind.config.js`, `index.css` o los design tokens). No es un error de código — el CSS es correcto, pero Vite reutilizó artefactos de compilación previos que no incluyen las clases nuevas.
+
+### Solución
+
+```bash
+# 1. Matar el servidor Vite (Ctrl+C o kill del proceso)
+pkill -f "vite"
+
+# 2. Limpiar la caché de Vite
+rm -rf node_modules/.vite dist/
+
+# 3. Reiniciar el servidor
+cd frontend
+npm run dev
+```
+
+Con eso, PostCSS/Tailwind recompilan el CSS desde cero y la advertencia desaparece.
